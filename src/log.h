@@ -1,9 +1,9 @@
 /**
- * Copyright (c) 2020 Paul-Louis Ageneau
+ * Copyright (c) 2020-2026 Paul-Louis Ageneau
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
 #ifndef JUICE_LOG_H
@@ -11,10 +11,26 @@
 
 #include "juice.h"
 
-#include <stdarg.h>
-
 bool juice_log_is_enabled(juice_log_level_t level);
 void juice_log_write(juice_log_level_t level, const char *file, int line, const char *fmt, ...);
+
+#ifdef NOLOG
+
+#define JLOG_VERBOSE(...) ((void)0)
+#define JLOG_DEBUG(...) ((void)0)
+#define JLOG_INFO(...) ((void)0)
+#define JLOG_WARN(...) ((void)0)
+#define JLOG_ERROR(...) ((void)0)
+#define JLOG_FATAL(...) ((void)0)
+
+#define JLOG_VERBOSE_ENABLED false
+#define JLOG_DEBUG_ENABLED false
+#define JLOG_INFO_ENABLED false
+#define JLOG_WARN_ENABLED false
+#define JLOG_ERROR_ENABLED false
+#define JLOG_FATAL_ENABLED false
+
+#else
 
 #define JLOG_VERBOSE(...) juice_log_write(JUICE_LOG_LEVEL_VERBOSE, __FILE__, __LINE__, __VA_ARGS__)
 #define JLOG_DEBUG(...) juice_log_write(JUICE_LOG_LEVEL_DEBUG, __FILE__, __LINE__, __VA_ARGS__)
@@ -30,4 +46,6 @@ void juice_log_write(juice_log_level_t level, const char *file, int line, const 
 #define JLOG_ERROR_ENABLED juice_log_is_enabled(JUICE_LOG_LEVEL_ERROR)
 #define JLOG_FATAL_ENABLED juice_log_is_enabled(JUICE_LOG_LEVEL_FATAL)
 
-#endif // JUICE_LOG_H
+#endif
+
+#endif

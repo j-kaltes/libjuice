@@ -1196,25 +1196,28 @@ int agent_bookkeeping(juice_agent_t *agent, timestamp_t *next_timestamp) {
 			agent_change_state(agent, JUICE_STATE_CONNECTED);
 
 			if (agent->mode == AGENT_MODE_CONTROLLING && !selected_pair->nomination_requested) {
-				if (pending_count == 0 ||
-				    (agent->nomination_timestamp && now >= agent->nomination_timestamp)) {
-					// Nominate selected
-					JLOG_DEBUG("Requesting pair nomination (controlling)");
-					selected_pair->nomination_requested = true;
-					for (int i = 0; i < agent->entries_count; ++i) {
-						agent_stun_entry_t *entry = agent->entries + i;
-						if (entry->pair && entry->pair == selected_pair) {
-							entry->state =
-							    AGENT_STUN_ENTRY_STATE_PENDING;      // we don't want keepalives
-							entry->transaction_id_expired = true;    // this is a new request
-							agent_arm_transmission(agent, entry, 0); // transmit now
-							break;
-						}
-					}
-				} else if (agent->nomination_timestamp &&
-				           *next_timestamp > agent->nomination_timestamp) {
-					*next_timestamp = agent->nomination_timestamp;
-				}
+                const bool selected_pair_is_direct = selected_pair->remote && (!selected_pair->local || selected_pair->local->type != ICE_CANDIDATE_TYPE_RELAYED) && selected_pair->remote->type != ICE_CANDIDATE_TYPE_RELAYED;
+                if (pending_count == 0 || (selected_pair_is_direct && agent->nomination_timestamp && now >= agent->nomination_timestamp)) {
+                    // Nominate selected
+                    JLOG_DEBUG("Requesting pair nomination (controlling)");
+                    selected_pair->nomination_requested = true;
+                    for (int i = 0; i < agent->entries_count; ++i) {
+                        agent_stun_entry_t *entry = agent->entries + i;
+                        if (entry->pair && entry->pair == selected_pair) {
+                            entry->state = AGENT_STUN_ENTRY_STATE_PENDING;
+                            entry->transaction_id_expired = true;
+ 
+                             agent_arm_transmission(agent, entry,  0);
+                          //  agent_arm_transmission(agent, entry, now, 0);
+                            break;
+                        }
+                    }
+                } else if (agent->nomination_timestamp &&
+                           now < agent->nomination_timestamp &&
+                           *next_timestamp > agent->nomination_timestamp) {
+                    *next_timestamp = agent->nomination_timestamp;
+                }
+
 			}
 		}
 

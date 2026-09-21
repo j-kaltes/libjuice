@@ -18,6 +18,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "juggluco_extensions.inc"
+
 JUICE_EXPORT juice_agent_t *juice_create(const juice_config_t *config) {
 	if (!config)
 		return NULL;
